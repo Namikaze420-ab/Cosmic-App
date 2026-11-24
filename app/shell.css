@@ -122,3 +122,9 @@ html[data-theme="dark"] :is(.auth-box, .onboard) .primary-btn {
   .diary-layout > .entry-list { display: block; }
 }
 .onboard-wrap .ghost-btn { color: #cac5ff; }
+
+#alpha33GuidanceSettings[aria-busy="true"] button { cursor: wait; opacity: .65; }
+.profile-summary h2 { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .theme-choice, .palette-choice, .task-mini { min-height: 44px; min-width: 44px; }
+}

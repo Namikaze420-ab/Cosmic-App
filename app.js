@@ -147,8 +147,40 @@ function renderDiary() {
 
 function renderInsights(){const i=insight();if(!i){$('#page-insights').innerHTML='<div class="card"><h2>Profile required</h2></div>';return}const n=i.zodiac.natal,c=i.zodiac.current;$('#page-insights').innerHTML=`<div class="insights-grid"><section class="card insight-module"><div class="module-head"><div><span class="eyebrow">Numerology</span><h3 style="margin:6px 0 0">Life Path ${i.lifePath}</h3></div><span class="module-icon">◌</span></div><div class="module-value">${i.personalDay}</div><div class="module-sub">Personal Day</div><p class="module-copy">Personal Year ${i.personalYear} · Personal Month ${i.personalMonth}. The Personal Day drives the changing Numerology score today.</p></section><section class="card insight-module"><div class="module-head"><div><span class="eyebrow">Chinese Zodiac</span><h3 style="margin:6px 0 0">${n.element} ${n.animal}</h3></div><span class="module-icon">◇</span></div><div class="module-value">${i.zodiacScore}</div><div class="module-sub">Year harmony</div><p class="module-copy">Birth year ${n.year}; current Chinese year ${c.element} ${c.animal} (${c.year}). Lunar New Year boundaries use the browser's Chinese calendar rather than January 1.</p></section><section class="card insight-module"><div class="module-head"><div><span class="eyebrow">Cosmic Score v1</span><h3 style="margin:6px 0 0">Explainable</h3></div><span class="module-icon">✦</span></div><div class="module-value">${i.score}</div><div class="module-sub">Daily alignment</div><p class="module-copy">Same profile + same date = same score. No random number generation is used.</p></section><section class="card insight-module"><div class="module-head"><div><span class="eyebrow">Astrology</span><h3 style="margin:6px 0 0">Reserved for Alpha 2</h3></div><span class="module-icon">☾</span></div><div class="module-value">—</div><div class="module-sub">Not yet included</div><p class="module-copy">We will add an ephemeris-based calculation layer only after the core account, planner and diary flows pass QA.</p></section></div><section class="card" style="padding:23px;margin-top:18px"><span class="eyebrow">TRANSPARENT FORMULA</span><h2 style="margin:7px 0 10px">A score you can audit.</h2><div class="formula">Daily score = (Numerology × 65%) + (Chinese Zodiac × 35%)<br>Today = (${i.numerologyScore} × .65) + (${i.zodiacScore} × .35) = ${i.score}</div><div class="alpha-disclaimer">These systems are cultural/spiritual reflection frameworks, not scientifically validated predictors. Financial, medical, legal and other high-stakes decisions should not be based on this score.</div></section>`}
 
-function setting(name,desc,on){return `<div class="settings-row"><span><strong>${name}</strong><small>${desc}</small></span><button class="toggle ${on?'on':''}" aria-label="Toggle ${name}"></button></div>`}
-function renderProfile(){const p=state.profile||{},name=p.display_name||'Cosmic User';$('#page-profile').innerHTML=`<div class="profile-grid"><section class="card settings-card"><div class="card-head"><div><span class="eyebrow">Profile</span><h2>${esc(name)}</h2></div></div><div class="settings-section"><h3>Birth profile</h3><div class="status-list"><div class="status-row"><span>Birth date</span><b>${p.birth_date?fmtDate(parseDate(p.birth_date),{day:'numeric',month:'long',year:'numeric'}):'Not set'}</b></div><div class="status-row"><span>Birth time</span><b>${p.birth_time||'Not set'}</b></div><div class="status-row"><span>Birth place</span><b>${esc(p.birth_place||'Not set')}</b></div><div class="status-row"><span>Timezone</span><b>${esc(p.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone)}</b></div></div><button class="ghost-btn" id="editProfile" style="margin-top:14px">Edit birth profile</button></div><div class="settings-section"><h3>Roadmap preferences</h3>${setting('Morning briefing','Alpha 2 notification flow',true)}${setting('Calendar sync','Google Calendar in Alpha 2',false)}${setting('Palm image processing','Not enabled in Alpha 1',false)}</div></section><aside class="card profile-summary"><div class="large-avatar">${name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()}</div><span class="eyebrow">${state.mode==='demo'?'Demo workspace':'Secure account'}</span><h2 style="margin:5px 0 8px">${esc(state.user?.email||'Local demo')}</h2><p>${state.mode==='demo'?'Demo data remains on this browser.':'Planner, diary and profile rows are protected by Supabase Row Level Security.'}</p><div class="status-list"><div class="status-row"><span>Database</span><b class="status-good">Connected</b></div><div class="status-row"><span>Production deploy</span><b>Locked</b></div><div class="status-row"><span>Payments</span><b>Not activated</b></div></div><button class="ghost-btn" id="logoutBtn" style="margin-top:18px;width:100%">${state.mode==='demo'?'Exit demo':'Sign out'}</button></aside></div>`;$('#editProfile').onclick=showOnboarding;$('#logoutBtn').onclick=logout;$$('.toggle').forEach(b=>b.onclick=()=>b.classList.toggle('on'))}
+function renderProfile() {
+  const p = state.profile || {};
+  const name = p.display_name || 'Cosmic User';
+  const demoMode = state.mode === 'demo';
+  const initials = name.split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase();
+  $('#page-profile').innerHTML = `<div class="profile-grid">
+    <section class="card settings-card">
+      <div class="card-head"><div><span class="eyebrow">Profile</span><h2>${esc(name)}</h2></div></div>
+      <div class="settings-section" id="birthProfileSettings">
+        <h3>Birth profile</h3>
+        <div class="status-list">
+          <div class="status-row"><span>Birth date</span><b>${p.birth_date ? fmtDate(parseDate(p.birth_date),{day:'numeric',month:'long',year:'numeric'}) : 'Not set'}</b></div>
+          <div class="status-row"><span>Birth time</span><b>${esc(p.birth_time || 'Not set')}</b></div>
+          <div class="status-row"><span>Birth place</span><b>${esc(p.birth_place || 'Not set')}</b></div>
+          <div class="status-row"><span>Timezone</span><b>${esc(p.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone)}</b></div>
+        </div>
+        <button class="ghost-btn" id="editProfile" style="margin-top:14px">Edit birth profile</button>
+      </div>
+    </section>
+    <aside class="card profile-summary">
+      <div class="large-avatar">${esc(initials)}</div>
+      <span class="eyebrow">${demoMode ? 'Demo workspace' : 'Your account'}</span>
+      <h2 style="margin:5px 0 8px">${esc(demoMode ? 'Try Cosmic Planner' : state.user?.email || name)}</h2>
+      <p>${demoMode ? 'Demo plans and reflections stay in this browser. Sign in to save to an account.' : 'Your plans, reflections and profile are saved to your account and protected by account-level access controls.'}</p>
+      <div class="status-list">
+        <div class="status-row"><span>Data storage</span><b>${demoMode ? 'This browser' : 'Your account'}</b></div>
+        <div class="status-row"><span>Workspace</span><b>${demoMode ? 'Local demo' : 'Signed in'}</b></div>
+      </div>
+      <button class="ghost-btn" id="logoutBtn" style="margin-top:18px;width:100%">${demoMode ? 'Exit demo' : 'Sign out'}</button>
+    </aside>
+  </div>`;
+  $('#editProfile').onclick = showOnboarding;
+  $('#logoutBtn').onclick = logout;
+}
 
 function selectPriority(value) {
   state.priority = value;

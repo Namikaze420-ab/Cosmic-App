@@ -356,8 +356,8 @@
         </div>
       </div>`;
 
-    const firstRoadmap = [...card.querySelectorAll('.settings-section')].find(node => node.textContent.includes('Roadmap preferences'));
-    if (firstRoadmap) card.insertBefore(section, firstRoadmap);
+    const birthProfile = card.querySelector('#birthProfileSettings');
+    if (birthProfile) birthProfile.after(section);
     else card.appendChild(section);
 
     section.querySelectorAll('[data-appearance-choice]').forEach(button => {

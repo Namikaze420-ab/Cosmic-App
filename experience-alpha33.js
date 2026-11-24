@@ -18,6 +18,24 @@
   ]);
   const STYLE_IDS = new Set(STYLES.map(item => item.id));
   const DEMO_KEY = 'cosmic.guidance.preferences.alpha33';
+  let savingPreferences = false;
+
+  function focusedProfileControl() {
+    const active = document.activeElement;
+    if (!document.querySelector('#page-profile')?.contains(active)) return null;
+    if (active.id) return `#${CSS.escape(active.id)}`;
+    for (const attribute of ['data-appearance-choice','data-palette-choice','data-alpha33-focus','data-alpha33-style']) {
+      if (active.hasAttribute(attribute)) return `[${attribute}="${CSS.escape(active.getAttribute(attribute))}"]`;
+    }
+    return null;
+  }
+
+  function reflectPreferenceSaving() {
+    const section = document.querySelector('#alpha33GuidanceSettings');
+    if (!section) return;
+    section.setAttribute('aria-busy',String(savingPreferences));
+    section.querySelectorAll('button').forEach(button => { button.disabled = savingPreferences; });
+  }
 
   function cleanFocus(value) {
     return domainCall('guidance','cleanFocus',()=>{
@@ -76,7 +94,8 @@
     };
 
     if (state.mode !== 'live') {
-      try { localStorage.setItem(DEMO_KEY, JSON.stringify(payload)); } catch {}
+      try { localStorage.setItem(DEMO_KEY, JSON.stringify(payload)); }
+      catch { return { ok:false, error:new Error('Could not save preferences. Browser storage is unavailable.') }; }
       state.preferences = { ...(state.preferences || {}), ...payload };
       return { ok:true, data:payload };
     }
@@ -93,7 +112,7 @@
   }
 
   async function setFocus(id) {
-    if (!FOCUS_IDS.has(id)) return;
+    if (savingPreferences || !FOCUS_IDS.has(id)) return;
     const current = currentPreferences();
     const selected = new Set(current.focus_areas);
     if (selected.has(id)) selected.delete(id);
@@ -101,19 +120,36 @@
       if (selected.size >= 3) return toast('Choose up to three priorities');
       selected.add(id);
     }
-    const result = await persistPreferences({ ...current, focus_areas:[...selected] });
-    if (!result.ok) return toast(result.error?.message || 'Could not save priorities');
-    toast('Personal priorities updated');
-    refreshCurrentSurface();
+    await savePreferenceChange({ ...current, focus_areas:[...selected] }, 'Personal priorities updated');
   }
 
   async function setGuidanceStyle(style) {
-    if (!STYLE_IDS.has(style)) return;
+    if (savingPreferences || !STYLE_IDS.has(style)) return;
     const current = currentPreferences();
-    const result = await persistPreferences({ ...current, guidance_style:style });
-    if (!result.ok) return toast(result.error?.message || 'Could not save guidance style');
-    toast(`${cap(style)} guidance selected`);
-    refreshCurrentSurface();
+    await savePreferenceChange({ ...current, guidance_style:style }, `${cap(style)} guidance selected`);
+  }
+
+  async function savePreferenceChange(next, message) {
+    const opener = document.activeElement;
+    const selector = focusedProfileControl();
+    savingPreferences = true;
+    reflectPreferenceSaving();
+    try {
+      const result = await persistPreferences(next);
+      if (!result.ok) return toast(result.error?.message || 'Could not save preferences');
+      toast(message);
+      refreshCurrentSurface();
+    } catch {
+      toast('Could not save preferences. Please try again.');
+    } finally {
+      savingPreferences = false;
+      reflectPreferenceSaving();
+      // Restore keyboard position only if the user has not moved elsewhere.
+      if (selector && state.page === 'profile' &&
+          (document.activeElement === document.body || document.activeElement === opener)) {
+        document.querySelector(selector)?.focus({preventScroll:true});
+      }
+    }
   }
 
   function refreshCurrentSurface() {
@@ -258,6 +294,7 @@
     section.querySelectorAll('[data-alpha33-style]').forEach(button => {
       button.addEventListener('click', () => void setGuidanceStyle(button.dataset.alpha33Style));
     });
+    reflectPreferenceSaving();
   }
 
   renderHome = function alpha33Home() {
@@ -271,8 +308,12 @@
   };
 
   renderProfile = function alpha33Profile() {
+    const selector = focusedProfileControl();
     originalRenderProfile();
     enhanceProfile();
+    if (selector && state.page === 'profile' && document.activeElement === document.body) {
+      document.querySelector(selector)?.focus({preventScroll:true});
+    }
   };
 
   window.CosmicExperience33 = Object.freeze({

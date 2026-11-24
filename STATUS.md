@@ -2,6 +2,11 @@
 
 ## Staging release candidate
 
+The 25 November settings follow-up removes nonfunctional roadmap switches,
+corrects demo storage messaging, preserves keyboard position and handles failed
+preference saves. See [the focused review](docs/settings-review-2026-11-25.md)
+and the current commit's CI for acceptance; physical-device testing remains open.
+
 - Next.js and TypeScript own the exported app shell, sign-in screen, task dialog and public privacy page.
 - Planner and recurrence share local date helpers. The existing typed/legacy runtime modes and frozen parity oracle are retained.
 - The selected day in Plan can be exported as an iCalendar file, including per-plan reminders. This works in demo and signed-in sessions without a calendar-provider connection.
