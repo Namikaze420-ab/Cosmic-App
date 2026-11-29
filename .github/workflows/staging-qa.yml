@@ -31,9 +31,11 @@ jobs:
         run: npm ci
 
       - name: Verify typed domain parity
+        id: parity
         run: npm run test:parity
 
       - name: Install Chromium
+        id: chromium
         run: npx playwright install --with-deps chromium
 
       - name: Verify push dispatcher fails closed
@@ -54,6 +56,7 @@ jobs:
           esac
 
       - name: Create disposable signed-in E2E accounts
+        id: accounts
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
@@ -100,7 +103,14 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Run Chromium deep QA
+        # A fixture outage must remain a failed gate, but need not hide independent
+        # demo/UI regressions. Signed-in tests explicitly skip without credentials.
+        if: ${{ !cancelled() && steps.parity.outcome == 'success' && steps.chromium.outcome == 'success' }}
         run: npm run test:qa
+
+      - name: Report blocked signed-in acceptance
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.accounts.outcome != 'success' }}
+        run: echo "::warning::Signed-in acceptance is blocked. Passing demo/UI checks is not release approval."
 
       - name: Delete disposable E2E accounts
         if: always() && github.event_name == 'pull_request'
@@ -135,6 +145,9 @@ jobs:
   release-matrix:
     name: Firefox and WebKit release QA
     needs: browser-qa
+    # These checks use demo data and transports, not disposable live accounts.
+    # The earlier failed job still keeps the overall workflow red.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

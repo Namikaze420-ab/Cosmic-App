@@ -16,6 +16,10 @@ Five new browser regressions in `tests/settings-review.spec.js` cover capability
 
 Local Next build, static/offline manifest verification and calculation/runtime parity are required before publishing. Local browser execution is unavailable in this workspace (browser download denied; installed Chromium cannot create its required socket). Use commit-specific staging CI for browser acceptance, not the attempted local run.
 
+Candidate `25992d6` passed the local build, offline manifest check and all 15 parity tests. Its Vercel preview is READY. [CI run 209](https://github.com/Namikaze420-ab/Cosmic-App/actions/runs/45479262604) stopped at disposable-account creation with HTTP 500, before browser tests ran. Supabase reported `ACTIVE_HEALTHY`, but two read-only database queries timed out; a detailed log query was also unavailable. No backend configuration was changed and the underlying service failure is not yet resolved.
+
+The workflow now runs independent demo/UI checks after a test-account outage, while retaining the failed account-creation step and failed overall release gate. Firefox/WebKit checks also run independently. This is not signed-in acceptance: missing disposable credentials remain explicit test skips, and the full staging gate must pass before release review.
+
 Protected Vercel visual review also needs approved access. No preview sharing, protection settings, database schema, RLS, billing or analytics configuration was changed. Physical-device, screen-reader and closed-app notification checks remain outstanding. This follow-up does not claim to repeat the earlier 63-state visual audit.
 
 Production remains locked: no merge to `main`, production promotion, live Stripe or PostHog without explicit owner approval.
