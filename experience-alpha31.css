@@ -363,7 +363,7 @@ html[data-theme="dark"] .primary-btn{background:var(--accent);color:white}
 .dot{background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .task-body strong{font-size:14px;color:var(--text)}
 .task-mini{
-  min-height:34px!important;
+  min-height:34px;
   border-color:var(--line)!important;
   background:var(--surface2)!important;
   color:var(--muted-strong)!important;
@@ -656,7 +656,7 @@ html[data-theme="dark"] .insight-score{background:var(--accent);color:white}
   background:var(--surface2);
 }
 .theme-choice{
-  min-height:40px!important;
+  min-height:44px;
   border:0;
   border-radius:10px;
   background:transparent;

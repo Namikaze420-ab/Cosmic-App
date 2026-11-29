@@ -23,3 +23,9 @@ The workflow now runs independent demo/UI checks after a test-account outage, wh
 Protected Vercel visual review also needs approved access. No preview sharing, protection settings, database schema, RLS, billing or analytics configuration was changed. Physical-device, screen-reader and closed-app notification checks remain outstanding. This follow-up does not claim to repeat the earlier 63-state visual audit.
 
 Production remains locked: no merge to `main`, production promotion, live Stripe or PostHog without explicit owner approval.
+
+## 29 November follow-up
+
+[CI run 210](https://github.com/Namikaze420-ab/Cosmic-App/actions/runs/46250213386) exercised the independent Chromium suite despite the ongoing test-account failure: 53 passed, four signed-in tests skipped and two failed. Firefox/WebKit passed 44 checks, skipped the two Chromium-only offline cases and reproduced the mobile-target failure in both engines. The settings focus, failed-write and deliberate-retry cases passed. The failures exposed an older `!important` rule overriding the intended 44px mobile target and a test assuming tomorrow always belongs to the current Monday–Sunday week.
+
+The conflicting theme/task height rules are corrected. Week-view coverage now uses fixed midweek and Sunday fixtures and navigates to the following week when appropriate. A demo-only visual review captures the main screens at 1280, 390 and 320 CSS pixels in light and dark themes; it blocks external requests, uses no signed-in state and retains only PNG screenshots in a seven-day CI artifact. Screenshot capture and automated bounds checks are evidence for review, not a claim of manual or physical-device acceptance. Consult the subsequent commit-specific run for the fixes' results.

@@ -29,7 +29,9 @@ async function selectCalendarDate(page, date) {
 }
 
 test.describe('Cosmic Planner Alpha 2.9 planner workflows', () => {
-  test('duration, reminders, workload and week command view work in demo', async ({ page }) => {
+  for (const [day, time] of [['midweek', '2026-11-25T10:00:00Z'], ['Sunday boundary', '2026-11-29T10:00:00Z']]) {
+  test(`duration, reminders, workload and week command view work in demo (${day})`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(time));
     await page.setViewportSize({ width: 1280, height: 1000 });
     await enterDemo(page);
     const tomorrow = await localDateOffset(page, 1);
@@ -57,8 +59,14 @@ test.describe('Cosmic Planner Alpha 2.9 planner workflows', () => {
     await expect(page.locator('[data-planner-view="week"]')).toBeVisible();
     await page.locator('[data-planner-view="week"]').click();
     await expect(page.locator('.week-command-card')).toBeVisible();
+    // Home opens the current Monday–Sunday week; tomorrow is next week on Sunday.
+    if (await page.locator(`[data-week-add="${tomorrow}"]`).count() === 0) {
+      await page.locator('#homeNextWeek').click();
+    }
+    await expect(page.locator(`[data-week-add="${tomorrow}"]`)).toBeVisible();
     await expect(page.locator('.week-agenda')).toContainText('Alpha29 deep work');
   });
+  }
 
   test('recurring plans and all-day plans are bounded and editable in demo', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });

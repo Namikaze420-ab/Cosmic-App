@@ -93,4 +93,10 @@ test('settings remain usable at narrow widths in all theme and accent combinatio
       }
     }
   }
+  await page.locator('nav [data-page="home"]:visible').first().click();
+  for (const action of await page.locator('.task-mini:visible').all()) {
+    const box = await action.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+  }
 });

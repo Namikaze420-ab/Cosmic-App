@@ -106,6 +106,8 @@ jobs:
         # A fixture outage must remain a failed gate, but need not hide independent
         # demo/UI regressions. Signed-in tests explicitly skip without credentials.
         if: ${{ !cancelled() && steps.parity.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        env:
+          COSMIC_VISUAL_REVIEW: '1'
         run: npm run test:qa
 
       - name: Report blocked signed-in acceptance
@@ -140,6 +142,15 @@ jobs:
           path: |
             test-results/
             playwright-report/
+          if-no-files-found: ignore
+
+      - name: Upload demo-only screen review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cosmic-demo-screen-review
+          path: test-results/**/review/*.png
+          retention-days: 7
           if-no-files-found: ignore
 
   release-matrix:
