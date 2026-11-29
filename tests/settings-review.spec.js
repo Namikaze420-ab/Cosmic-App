@@ -97,8 +97,14 @@ test('settings remain usable at narrow widths in all theme and accent combinatio
   await expect(page.locator('.task-mini:visible').first()).toBeVisible();
   for (const action of await page.locator('.task-mini:visible').all()) {
     const box = await action.boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    expect(box.width).toBeGreaterThanOrEqual(44);
+    // Firefox can report 43.99994 for a 44px CSS box. Keep the layout
+    // contract exact, allowing only sub-millipixel noise in its coordinates.
+    const minimum = await action.evaluate(el => {
+      const css = getComputedStyle(el);
+      return [parseFloat(css.minHeight), parseFloat(css.minWidth)];
+    });
+    for (const size of minimum) expect(size).toBeGreaterThanOrEqual(44);
+    for (const size of [box.height, box.width]) expect(size).toBeGreaterThanOrEqual(44 - 0.001);
   }
 });
 
