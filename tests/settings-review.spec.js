@@ -94,9 +94,29 @@ test('settings remain usable at narrow widths in all theme and accent combinatio
     }
   }
   await page.locator('nav [data-page="home"]:visible').first().click();
+  await expect(page.locator('.task-mini:visible').first()).toBeVisible();
   for (const action of await page.locator('.task-mini:visible').all()) {
     const box = await action.boundingBox();
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.width).toBeGreaterThanOrEqual(44);
   }
+});
+
+test('phone users can open and dismiss quick actions without a keyboard shortcut', async ({ page }) => {
+  await page.setViewportSize({ width:320, height:740 });
+  await openSettings(page);
+  const opener = page.getByRole('button', { name:'Open quick actions', exact:true });
+  await expect(opener).toBeVisible();
+  const box = await opener.boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  await opener.click();
+  await expect(page.locator('#commandInput')).toBeFocused();
+  await page.locator('#commandInput').fill('journal');
+  await page.locator('.command-item').click();
+  await expect(page.locator('#page-diary')).toBeVisible();
+  await opener.click();
+  await page.locator('#commandInput').fill('no-such-action');
+  await page.locator('#closeCommands').click();
+  await expect(page.locator('#commandPalette')).toBeHidden();
 });
