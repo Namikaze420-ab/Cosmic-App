@@ -131,6 +131,32 @@ html[data-theme="dark"] :is(.auth-box, .onboard) .primary-btn {
   min-width: 44px;
   min-height: 44px;
 }
+.calendar-layout {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr);
+}
+.calendar-card { min-width: 0; }
+.calendar-toolbar { gap: 14px; flex-wrap: wrap; }
+.month-nav { flex-wrap: nowrap; flex-shrink: 0; }
+.month-nav .icon-btn { width: 44px; min-width: 44px; }
+#todayMonth { width: auto; min-width: 70px; padding-inline: 10px; }
+.weekday-grid, .month-grid {
+  min-width: 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.month-grid .day-cell { min-width: 0; }
+@media (max-width: 760px) {
+  .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+  .calendar-card { padding: 10px; }
+  .month-grid .day-cell { min-height: 56px; padding: 3px; }
+  .month-grid .luck-dot { width: 5px; height: 5px; right: 4px; top: 6px; }
+  .month-grid .plan-count { min-width: 16px; height: 16px; right: 3px; bottom: 4px; padding: 0 3px; }
+}
+@media (max-width: 430px) {
+  .calendar-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .calendar-toolbar h2 { font-size: 22px; }
+  .month-nav { justify-content: space-between; }
+}
 @media (max-width: 700px) {
   .theme-choice, .palette-choice, .task-mini { min-height: 44px; min-width: 44px; }
 }

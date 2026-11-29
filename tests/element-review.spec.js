@@ -87,3 +87,34 @@ test('a delayed cloud write cannot overwrite a newer journal entry', async ({ pa
   await expect(page.locator('#diarySave')).toHaveText('Cloud saved');
   expect(await page.evaluate(() => window.recordedWrites)).toEqual(['First', 'Newest']);
 });
+
+test('the entire month and selected-day actions fit without hidden horizontal scrolling', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-29T10:00:00Z'));
+  await demo(page);
+  await nav(page, 'calendar').click();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height:900 });
+    await page.locator('#todayMonth').click();
+    const bounds = await page.locator('.calendar-card').boundingBox();
+    for (const label of await page.locator('.weekday-grid > div').all()) {
+      const box = await label.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(bounds.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+    }
+    expect(await page.locator('.month-grid').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    expect(await page.locator('.calendar-card').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    const panel = await page.locator('.selected-day-panel').boundingBox();
+    await expect(page.locator('.selected-plan-list .task-mini').first()).toBeVisible();
+    for (const action of await page.locator('.selected-plan-list .task-mini').all()) {
+      const box = await action.boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width);
+    }
+    const sunday = page.locator('.month-grid .day-cell:nth-child(7n):not(.muted)').last();
+    const day = await sunday.boundingBox();
+    expect(day.width).toBeGreaterThanOrEqual(32);
+    expect(day.height).toBeGreaterThanOrEqual(44);
+    await sunday.click();
+    await expect(sunday).toHaveAttribute('aria-pressed', 'true');
+    if (width === 1280) expect(bounds.height).toBeLessThan(1000);
+  }
+});
