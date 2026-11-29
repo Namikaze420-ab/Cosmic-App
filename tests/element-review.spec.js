@@ -92,7 +92,7 @@ test('the entire month and selected-day actions fit without hidden horizontal sc
   await page.clock.setFixedTime(new Date('2026-11-29T10:00:00Z'));
   await demo(page);
   await nav(page, 'calendar').click();
-  for (const width of [320, 390, 1280]) {
+  for (const width of [320, 390, 768, 1024, 1280]) {
     await page.setViewportSize({ width, height:900 });
     await page.locator('#todayMonth').click();
     const bounds = await page.locator('.calendar-card').boundingBox();
@@ -104,6 +104,8 @@ test('the entire month and selected-day actions fit without hidden horizontal sc
     expect(await page.locator('.month-grid').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     expect(await page.locator('.calendar-card').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     const panel = await page.locator('.selected-day-panel').boundingBox();
+    if (width <= 1050) expect(panel.y).toBeGreaterThanOrEqual(bounds.y + bounds.height - 1);
+    else expect(panel.x).toBeGreaterThanOrEqual(bounds.x + bounds.width - 1);
     await expect(page.locator('.selected-plan-list .task-mini').first()).toBeVisible();
     for (const action of await page.locator('.selected-plan-list .task-mini').all()) {
       const box = await action.boundingBox();
